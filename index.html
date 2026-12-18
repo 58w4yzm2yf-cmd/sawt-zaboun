@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحليل آراء زبائن موبيليس بالذكاء الاصطناعي</title>
+<style>
+:root{--blue:#1d4ed8;--blue-d:#1e3a8a;--blue-l:#eff6ff;--line:#dbeafe;--text:#1f2937;--muted:#64748b;--white:#fff;--green:#16a34a;--red:#dc2626;--gray:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--text);background:var(--white);line-height:1.8}
+.wrap{max-width:1000px;margin:auto;padding:0 20px}
+/* nav */
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:700;color:var(--blue-d)}
+nav ul{display:flex;gap:6px;list-style:none}
+nav a{display:block;padding:6px 14px;border-radius:20px;color:var(--text);text-decoration:none;font-size:.95rem}
+nav a:hover,nav a.on{background:var(--blue);color:#fff}
+#menu{display:none;background:none;border:0;font-size:1.6rem;color:var(--blue-d);cursor:pointer}
+/* hero */
+.hero{background:linear-gradient(135deg,var(--blue-d),var(--blue));color:#fff;text-align:center;padding:70px 0 80px}
+.tag{display:inline-block;background:rgba(255,255,255,.18);padding:4px 16px;border-radius:20px;font-size:.85rem;margin-bottom:16px}
+.hero h1{font-size:clamp(1.6rem,5vw,2.6rem);line-height:1.5;margin-bottom:14px}
+.hero p{max-width:600px;margin:0 auto 28px;opacity:.92}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;padding:11px 26px;border-radius:30px;text-decoration:none;margin:4px;transition:.2s}
+.btn.w{background:#fff;color:var(--blue-d)}
+.btn.o{background:transparent;color:#fff;border:2px solid #fff}
+.btn:hover{transform:translateY(-2px)}
+.meta{margin-top:30px;font-size:.9rem;opacity:.85}
+/* sections */
+section{padding:56px 0}
+section.alt{background:var(--blue-l)}
+h2{color:var(--blue-d);font-size:1.6rem;margin-bottom:8px;text-align:center}
+.sub{text-align:center;color:var(--muted);margin-bottom:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(29,78,216,.06)}
+.card .ic{font-size:1.8rem;margin-bottom:6px}
+.card h3{color:var(--blue);font-size:1.05rem;margin-bottom:4px}
+.card p{color:var(--muted);font-size:.93rem}
+.stat{text-align:center}
+.stat b{display:block;font-size:2.2rem;color:var(--blue)}
+/* bars */
+.bars{max-width:620px;margin:28px auto 0}
+.row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.row span:first-child{width:60px;font-size:.95rem}
+.track{flex:1;background:#e2e8f0;border-radius:10px;height:24px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:10px;transition:width 1s}
+.row span:last-child{width:90px;font-size:.9rem;color:var(--muted)}
+/* comments */
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
+.filters button{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:7px 20px;border-radius:20px;font:inherit;cursor:pointer}
+.filters button.on{background:var(--blue);color:#fff}
+.cm{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+.pill{font-size:.8rem;padding:2px 12px;border-radius:12px;color:#fff;white-space:nowrap}
+.pos{background:var(--green)}.neg{background:var(--red)}.neu{background:var(--gray)}
+/* steps */
+.steps{counter-reset:s;display:grid;gap:12px}
+.steps div{counter-increment:s;background:#fff;border-right:5px solid var(--blue);border-radius:12px;padding:14px 18px 14px 14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.steps div::before{content:counter(s);display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;background:var(--blue);color:#fff;border-radius:50%;margin-left:10px;font-size:.9rem}
+/* demo */
+.demo{max-width:620px;margin:auto}
+textarea{width:100%;min-height:90px;padding:12px;border:2px solid var(--line);border-radius:12px;font:inherit;resize:vertical}
+textarea:focus{outline:0;border-color:var(--blue)}
+#res{margin-top:14px;padding:14px;border-radius:12px;background:#fff;border:1px solid var(--line);display:none;text-align:center}
+.note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:12px 16px;font-size:.92rem;margin-top:18px}
+footer{background:var(--blue-d);color:#cbd5e1;text-align:center;padding:24px 0;font-size:.9rem}
+#top{position:fixed;bottom:20px;left:20px;width:44px;height:44px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:1.2rem;cursor:pointer;display:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+@media(max-width:700px){
+ #menu{display:block}
+ nav{position:absolute;top:60px;right:0;left:0;background:#fff;border-bottom:1px solid var(--line);display:none}
+ nav.open{display:block}
+ nav ul{flex-direction:column;padding:10px 20px}
+ .hero{padding:50px 0 60px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap bar">
+  <div class="logo">📊 مشروع الذكاء الاصطناعي</div>
+  <button id="menu" aria-label="القائمة">☰</button>
+  <nav id="nav">
+   <ul>
+    <li><a href="#home" class="on">الرئيسية</a></li>
+    <li><a href="#about">عن المشروع</a></li>
+    <li><a href="#method">المنهجية</a></li>
+    <li><a href="#results">النتائج</a></li>
+    <li><a href="#demo">جرّب بنفسك</a></li>
+   </ul>
+  </nav>
+ </div>
+</header>
+
+<main>
+<div class="hero" id="home">
+ <div class="wrap">
+  <span class="tag">مشروع مقياس الذكاء الاصطناعي · السنة الثانية علوم التسيير</span>
+  <h1>تحليل آراء زبائن موبيليس<br>باستعمال الذكاء الاصطناعي</h1>
+  <p>كيف يمكن لتقنية تحليل المشاعر أن تحوّل مئات التعليقات إلى معلومات تساعد المسيّر على اتخاذ القرار؟</p>
+  <a href="#results" class="btn w">شاهد النتائج</a>
+  <a href="#demo" class="btn o">جرّب التحليل</a>
+  <div class="meta">إعداد الطالبة: بوشعالة سندس · الفوج 3 · الأستاذ: [اسم الأستاذ] · 2026/2027</div>
+ </div>
+</div>
+
+<section id="about">
+ <div class="wrap">
+  <h2>عن المشروع</h2>
+  <p class="sub">تعريف سريع بالفكرة والهدف</p>
+  <div class="grid">
+   <div class="card"><div class="ic">💡</div><h3>الفكرة</h3><p>تصنيف آراء الزبائن إلى إيجابية وسلبية ومحايدة بدل قراءتها يدويا.</p></div>
+   <div class="card"><div class="ic">🎯</div><h3>الهدف</h3><p>معرفة نقاط قوة وضعف المؤسسة واقتراح توصيات تسييرية.</p></div>
+   <div class="card"><div class="ic">🤖</div><h3>الأداة</h3><p>نموذج ذكاء اصطناعي لغوي يفهم العربية والدارجة الجزائرية.</p></div>
+   <div class="card"><div class="ic">🏢</div><h3>المجال</h3><p>قطاع الاتصالات، مع مثال مؤسسة موبيليس.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="alt" id="method">
+ <div class="wrap">
+  <h2>المنهجية</h2>
+  <p class="sub">خطوات التحليل</p>
+  <div class="steps">
+   <div>جمع التعليقات بالعربية والدارجة.</div>
+   <div>تنظيف النصوص وحذف أي بيانات شخصية.</div>
+   <div>تصنيف كل تعليق: إيجابي، سلبي أو محايد.</div>
+   <div>تحديد المحور: الشبكة، الإنترنت، الأسعار، خدمة الزبائن، التطبيق.</div>
+   <div>حساب النسب وتحليل النتائج وكتابة التوصيات.</div>
+  </div>
+  <div class="note"><b>تنبيه:</b> العينة المستعملة (40 تعليقا) <b>افتراضية</b> لغرض التوضيح، وليست تعليقات حقيقية من صفحات موبيليس، لذلك لا تعبّر النتائج عن الواقع الفعلي.</div>
+ </div>
+</section>
+
+<section id="results">
+ <div class="wrap">
+  <h2>النتائج</h2>
+  <p class="sub">على العينة الافتراضية</p>
+  <div class="grid">
+   <div class="card stat"><b data-n="40">0</b>تعليق</div>
+   <div class="card stat"><b data-n="14">0</b>إيجابي</div>
+   <div class="card stat"><b data-n="18">0</b>سلبي</div>
+   <div class="card stat"><b data-n="8">0</b>محايد</div>
+  </div>
+  <div class="bars" id="bars">
+   <div class="row"><span>سلبي</span><div class="track"><div class="fill" data-w="45" style="background:var(--red)"></div></div><span>45%</span></div>
+   <div class="row"><span>إيجابي</span><div class="track"><div class="fill" data-w="35" style="background:var(--green)"></div></div><span>35%</span></div>
+   <div class="row"><span>محايد</span><div class="track"><div class="fill" data-w="20" style="background:var(--gray)"></div></div><span>20%</span></div>
+  </div>
+
+  <h2 style="margin-top:46px;font-size:1.3rem">أمثلة من التعليقات</h2>
+  <p class="sub">اضغط على زر لتصفية التعليقات</p>
+  <div class="filters" id="filters">
+   <button class="on" data-f="all">الكل</button>
+   <button data-f="pos">إيجابي</button>
+   <button data-f="neg">سلبي</button>
+   <button data-f="neu">محايد</button>
+  </div>
+  <div id="list"></div>
+
+  <h2 style="margin-top:46px;font-size:1.3rem">أهم التوصيات</h2>
+  <p class="sub"></p>
+  <div class="grid">
+   <div class="card"><h3>📡 الشبكة</h3><p>إعطاء أولوية الاستثمار للمناطق ضعيفة التغطية.</p></div>
+   <div class="card"><h3>🌐 الإنترنت</h3><p>تحسين الصبيب في أوقات الذروة وتسريع التركيب.</p></div>
+   <div class="card"><h3>💳 الفواتير</h3><p>إشعارات واضحة عند استهلاك الباقة أو تغيير العروض.</p></div>
+   <div class="card"><h3>🏬 الوكالات</h3><p>نظام مواعيد لتقليل الانتظار.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="alt" id="demo">
+ <div class="wrap demo">
+  <h2>جرّب بنفسك</h2>
+  <p class="sub">اكتب تعليقا وشوف تصنيفه</p>
+  <textarea id="txt" placeholder="مثال: الإنترنت بطيء بزاف والأسعار غالية"></textarea>
+  <div style="text-align:center;margin-top:10px">
+   <button class="btn w" style="background:var(--blue);color:#fff" id="go">حلّل التعليق</button>
+   <button class="btn o" style="color:var(--blue);border-color:var(--blue)" id="clr">مسح</button>
+  </div>
+  <div id="res"></div>
+  <div class="note">هذه التجربة مبسّطة: تعتمد على قائمة كلمات مفتاحية فقط، وليست نموذج ذكاء اصطناعي حقيقي. وقد تخطئ مع الجمل المركبة أو الساخرة، وهذا جزء من حدود الدراسة.</div>
+ </div>
+</section>
+</main>
+
+<footer>مشروع جامعي · السنة الثانية ليسانس علوم التسيير · 2026/2027</footer>
+<button id="top" aria-label="للأعلى">↑</button>
+
+<script>
+const comments=[
+["عرض الإنترنت الجديد مليح وسعره معقول","pos"],
+["التغطية عندي في الدار ممتازة","pos"],
+["الموظفة في الوكالة استقبلتني مليح وحلت لي المشكل في دقايق","pos"],
+["تطبيق موبيليس سهّل علي تعبئة الرصيد","pos"],
+["الشبكة تقطع بزاف في حينا، مشكل قديم","neg"],
+["الإنترنت بطيء في المساء خاصة","neg"],
+["الأسعار غالية مقارنة بالخدمة","neg"],
+["رحت للوكالة وبقيت ساعتين في الطابور","neg"],
+["التطبيق يتبلوكا وما يحملش","neg"],
+["الشبكة عادية، لا مليحة ولا خايبة","neu"],
+["واش الوكالة تحل نهار السبت؟","neu"],
+["سعر الباقة مثل باقي المتعاملين تقريبا","neu"]];
+const L={pos:"إيجابي",neg:"سلبي",neu:"محايد"};
+const list=document.getElementById('list');
+function show(f){
+  list.innerHTML="";
+  comments.filter(c=>f==="all"||c[1]===f).forEach(c=>{
+    const d=document.createElement('div');d.className="cm";
+    const s=document.createElement('span');s.textContent=c[0];
+    const p=document.createElement('span');p.className="pill "+c[1];p.textContent=L[c[1]];
+    d.append(s,p);list.append(d);
+  });
+}
+show("all");
+document.getElementById('filters').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');show(b.dataset.f);
+});
+
+/* mobile menu */
+const nav=document.getElementById('nav');
+document.getElementById('menu').onclick=()=>nav.classList.toggle('open');
+nav.addEventListener('click',e=>{if(e.target.tagName==='A')nav.classList.remove('open')});
+
+/* animate numbers + bars when visible */
+let done=false;
+function animate(){
+  if(done)return;done=true;
+  document.querySelectorAll('[data-n]').forEach(el=>{
+    const t=+el.dataset.n;let i=0;
+    const id=setInterval(()=>{i++;el.textContent=i;if(i>=t)clearInterval(id)},900/t);
+  });
+  document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w*2+"%");
+}
+const io=new IntersectionObserver(en=>{if(en[0].isIntersecting){animate();io.disconnect()}},{threshold:.3});
+io.observe(document.getElementById('bars'));
+
+/* active link + back to top */
+const links=[...document.querySelectorAll('nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const top=document.getElementById('top');
+addEventListener('scroll',()=>{
+  const y=scrollY+90;let k=0;
+  secs.forEach((s,i)=>{if(s.offsetTop<=y)k=i});
+  links.forEach((a,i)=>a.classList.toggle('on',i===k));
+  top.style.display=scrollY>400?'block':'none';
+});
+top.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+/* simple keyword demo */
+const P=["مليح","ممتاز","سريع","سهل","حلو","مفيد","احترام","قوية","معقول","جيد","شكرا","رائع","ممتازة","مرضي"];
+const N=["غالي","غالية","بطيء","بطيئ","تقطع","يقطع","ما كاش","خايب","سيء","سيئة","مشكل","الطابور","يتبلوكا","ضعيف","ضعيفة","يتأخر","تأخر","انقطاع","بزاف"];
+function classify(t){
+  let p=0,n=0;
+  P.forEach(w=>{if(t.includes(w))p++});
+  N.forEach(w=>{if(t.includes(w))n++});
+  if(p>n)return"pos";if(n>p)return"neg";return"neu";
+}
+const res=document.getElementById('res'),txt=document.getElementById('txt');
+document.getElementById('go').onclick=()=>{
+  const t=txt.value.trim();
+  if(!t){res.style.display="block";res.textContent="اكتب تعليقا أولا.";return}
+  const c=classify(t);
+  res.style.display="block";res.innerHTML="";
+  const s=document.createElement('span');s.textContent="النتيجة: ";
+  const p=document.createElement('span');p.className="pill "+c;p.textContent=L[c];
+  res.append(s,p);
+};
+document.getElementById('clr').onclick=()=>{txt.value="";res.style.display="none"};
+</script>
+</body>
+</html>
